@@ -94,6 +94,8 @@
     <FxCompile Include="phong.frag.hlsl" />
     <FxCompile Include="phong.vert.hlsl" />
     <FxCompile Include="position.vert.hlsl" />
+    <FxCompile Include="reflection.vert.hlsl" />
+    <FxCompile Include="refraction.vert.hlsl" />
     <FxCompile Include="skybox.vert.hlsl" />
     <FxCompile Include="unlit.frag.hlsl" />
     <FxCompile Include="unlit.vert.hlsl" />
