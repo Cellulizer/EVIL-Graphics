@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -137,7 +137,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir)ThirdParty\SDL3\include;$(SolutionDir)ThirdParty\fmod\core\inc;$(SolutionDir)ThirdParty\rapidjson\include;$(SolutionDir)Engine\;$(SolutionDir)ThirdParty\glm;$(SolutionDir)ThirdParty\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)ThirdParty\SDL3\include;$(SolutionDir)ThirdParty\fmod\core\inc;$(SolutionDir)ThirdParty\rapidjson\include;$(SolutionDir)Engine\;$(SolutionDir)ThirdParty\glm;$(SolutionDir)ThirdParty\assimp\include;$(SolutionDir)ThirdParty\imgui;$(SolutionDir)ThirdParty\imgui\backends;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
@@ -161,7 +161,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)ThirdParty\SDL3\include;$(SolutionDir)ThirdParty\fmod\core\inc;$(SolutionDir)ThirdParty\rapidjson\include;$(SolutionDir)Engine\;$(SolutionDir)ThirdParty\glm;$(SolutionDir)ThirdParty\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)ThirdParty\SDL3\include;$(SolutionDir)ThirdParty\fmod\core\inc;$(SolutionDir)ThirdParty\rapidjson\include;$(SolutionDir)Engine\;$(SolutionDir)ThirdParty\glm;$(SolutionDir)ThirdParty\assimp\include;$(SolutionDir)ThirdParty\imgui;$(SolutionDir)ThirdParty\imgui\backends;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -185,6 +185,27 @@
     <ProjectReference Include="..\Shaders\Shaders.vcxproj">
       <Project>{1dc1933f-925a-3eb9-ac2e-61b6862b1f0c}</Project>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\Build\Assets\Materials\crate.instance.json" />
+    <None Include="..\Build\Assets\Materials\ground.instance.json" />
+    <None Include="..\Build\Assets\Materials\lava.instance.json" />
+    <None Include="..\Build\Assets\Materials\multisampler.material.json" />
+    <None Include="..\Build\Assets\Materials\ogre.instance.json" />
+    <None Include="..\Build\Assets\Materials\phong-default.material.json" />
+    <None Include="..\Build\Assets\Materials\phong-normal.material.json" />
+    <None Include="..\Build\Assets\Materials\phong.material.json" />
+    <None Include="..\Build\Assets\Materials\reflection.instance.json" />
+    <None Include="..\Build\Assets\Materials\reflection.material.json" />
+    <None Include="..\Build\Assets\Materials\refraction.instance.json" />
+    <None Include="..\Build\Assets\Materials\refraction.material.json" />
+    <None Include="..\Build\Assets\Materials\skybox.instance.json" />
+    <None Include="..\Build\Assets\Materials\skybox.material.json" />
+    <None Include="..\Build\Assets\Materials\tungsten_man.instance.json" />
+    <None Include="..\Build\Assets\Scenes\assignment_scene.json" />
+    <None Include="..\Build\Assets\Scenes\test_scene-helmet.json" />
+    <None Include="..\Build\Assets\Scenes\test_scene-skybox.json" />
+    <None Include="..\Build\Assets\Scenes\test_scene.json" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

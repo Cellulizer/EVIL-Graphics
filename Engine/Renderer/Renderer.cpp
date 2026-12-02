@@ -8,13 +8,13 @@
 #include "Renderer/Pipeline.h"
 #include "Renderer/VertexBuffer.h"
 #include "IndexBuffer.h"
+#include "MaterialInstance.h"
 
 namespace nu
 {
     void Renderer::Quit()
     {
         TTF_Quit();
-        SDL_DestroyRenderer(m_renderer);
         SDL_DestroyWindow(m_window);
         SDL_Quit();
     }
@@ -37,6 +37,7 @@ namespace nu
             SDL_Quit();
             return false;
         }
+        SDL_SetHint(SDL_HINT_GPU_DRIVER, "vulkan");
         SDL_GPUShaderFormat formats = SDL_GPU_SHADERFORMAT_SPIRV | SDL_GPU_SHADERFORMAT_DXIL;
         m_gpu_device = SDL_CreateGPUDevice(formats, true, NULL);
 
@@ -49,20 +50,6 @@ namespace nu
         return true;
     }
 
-    void Renderer::SetColor(Uint8 red, Uint8 green, Uint8 blue, Uint8 alpha) const
-    {
-        SDL_SetRenderDrawColor(m_renderer, red, green, blue, alpha);
-    }
-
-    void Renderer::SetColorFloat(float red, float green, float blue, float alpha) const
-    {
-        SDL_SetRenderDrawColorFloat(m_renderer, red, green, blue, alpha);
-    }
-
-    void Renderer::Clear() {
-        SDL_RenderClear(m_renderer);
-    }
-
     bool Renderer::BeginFrame()
     {
         m_command_buffer = SDL_AcquireGPUCommandBuffer(m_gpu_device);
@@ -73,19 +60,18 @@ namespace nu
         }
 
 
-        SDL_GPUTexture* swapchainTexture = nullptr;
-        if (!SDL_WaitAndAcquireGPUSwapchainTexture(m_command_buffer, m_window, &swapchainTexture, nullptr, nullptr))
+        if (!SDL_WaitAndAcquireGPUSwapchainTexture(m_command_buffer, m_window, &m_swapchainTexture, nullptr, nullptr))
         {
             std::cerr << "Could not acquire swapchain texture: " << SDL_GetError() << std::endl;
             return false;
         }
 
-        if (swapchainTexture != nullptr)
+        if (m_swapchainTexture != nullptr)
         {
             // configure the color target attachments (This handles clearing the screen)
             SDL_GPUColorTargetInfo color_target_info{};
-            color_target_info.texture = swapchainTexture;
-            color_target_info.clear_color = SDL_FColor{ 0.3f, 0.3f, 0.3f, 1.0f };
+            color_target_info.texture = m_swapchainTexture;
+            color_target_info.clear_color = SDL_FColor{ m_clearColor.r, m_clearColor.g, m_clearColor.b, 1.0f };
             color_target_info.load_op = SDL_GPU_LOADOP_CLEAR;
             color_target_info.store_op = SDL_GPU_STOREOP_STORE;
             // configure the depth target (This handles the depth sorting)
@@ -105,6 +91,7 @@ namespace nu
 
     bool Renderer::EndFrame()
     {
+        EndRenderPass();
         if (m_render_pass)
         {
             SDL_EndGPURenderPass(m_render_pass);
@@ -122,56 +109,35 @@ namespace nu
         return true;
     }
 
-    void Renderer::SetVertexUniform(uint32_t slot, const void* data, uint32_t size)
+    void Renderer::SetVertexUniform(UniformSlot slot, const void* data, uint32_t size) const
     {
-        SDL_PushGPUVertexUniformData(m_command_buffer, slot, data, size);
+        SDL_PushGPUVertexUniformData(m_command_buffer, (uint32_t)slot, data, size);
     }
 
-    void Renderer::SetFragmentUniform(uint32_t slot, const void* data, uint32_t size)
+    void Renderer::SetFragmentUniform(UniformSlot slot, const void* data, uint32_t size) const
     {
-        SDL_PushGPUFragmentUniformData(m_command_buffer, slot, data, size);
+        SDL_PushGPUFragmentUniformData(m_command_buffer, (uint32_t)slot, data, size);
 
-    }
-
-    void Renderer::RenderPresent() const
-    { 
-        SDL_RenderPresent(m_renderer);
-    }
-
-    void Renderer::RenderPoint(float x, float y) const
-    {
-        SDL_RenderPoint(m_renderer, x, y);
-    }
-
-    void Renderer::RenderLine(float x1, float y1, float x2, float y2) const
-    {
-        SDL_RenderLine(m_renderer, x1, y1, x2, y2);
-    }
-
-    void Renderer::RenderRect(float x, float y, float width, float height, bool fill = true) const
-    {
-        SDL_FRect rect{ x, y, width, height };
-        (fill) ? SDL_RenderFillRect(m_renderer, &rect) : SDL_RenderRect(m_renderer, &rect);
     }
 
     void Renderer::SetFragmentTexture(uint32_t slot, const Texture& texture)
     {
         SDL_GPUTextureSamplerBinding binding
         {
-            .texture = texture.m_gpuTexture,
-            .sampler = texture.m_gpuSampler
+            .texture = texture.GetGPUTexture(),
+            .sampler = texture.GetGPUSampler()
         };
 
         SDL_BindGPUFragmentSamplers(m_render_pass, slot, &binding, 1);
     }
 
 
-    void Renderer::SetPipeline(const Pipeline& pipeline)
+    void Renderer::SetPipeline(const Pipeline& pipeline) const
     {
         SDL_BindGPUGraphicsPipeline(m_render_pass, pipeline.m_gpuPipeline);
     }
 
-    void Renderer::SetVertexBuffer(const VertexBuffer& vertexBuffer)
+    void Renderer::SetVertexBuffer(const VertexBuffer& vertexBuffer) const
     {
         // describe which buffer to bind and where to start reading from
         SDL_GPUBufferBinding binding{
@@ -195,7 +161,7 @@ namespace nu
         );
     }
 
-    void Renderer::SetIndexBuffer(const IndexBuffer& indexBuffer)
+    void Renderer::SetIndexBuffer(const IndexBuffer& indexBuffer) const
     {
         // describe which buffer to bind and where to start reading from
         SDL_GPUBufferBinding binding{
@@ -235,7 +201,7 @@ namespace nu
         );
     }
 
-    void Renderer::DrawIndex(const IndexBuffer& indexBuffer)
+    void Renderer::DrawIndex(const IndexBuffer& indexBuffer) const
     {
         SDL_DrawGPUIndexedPrimitives(
             m_render_pass,
@@ -245,6 +211,21 @@ namespace nu
             0,
             0
         );
+    }
+
+    void Renderer::SetMaterial(const MaterialInstance& materialInstance) const
+    {
+        SetPipeline(materialInstance.GetMaterial().GetPipeline());
+        materialInstance.Bind(m_command_buffer, m_render_pass);
+    }
+
+    void Renderer::EndRenderPass()
+    {
+        if (m_render_pass)
+        {
+            SDL_EndGPURenderPass(m_render_pass);
+            m_render_pass = nullptr;
+        }
     }
 
     void Renderer::CreateDepthBuffer()
@@ -266,7 +247,6 @@ namespace nu
     
     Renderer::~Renderer()
     {
-        SDL_DestroyRenderer(m_renderer);
         SDL_DestroyWindow(m_window);
         SDL_Quit();
     }

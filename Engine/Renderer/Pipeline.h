@@ -6,33 +6,53 @@
 
 namespace nu
 {
-    class Shader;
+	class Shader;
 
 
-    class Pipeline : public Resource
-    {
-    public:
-        ~Pipeline();
+	class Pipeline : public Resource
+	{
+	public:
+		struct Settings
+		{
+			SDL_GPUPrimitiveType primitiveType =
+				SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
 
-        bool Create(
-            const Shader& vertexShader,
-            const Shader& fragmentShader,
-            SDL_GPUDevice* gpuDevice,
-            SDL_Window* window);
+			SDL_GPURasterizerState rasterizer{
+				.fill_mode = SDL_GPU_FILLMODE_FILL,
+				.cull_mode = SDL_GPU_CULLMODE_BACK,
+				.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE
+			};
 
-        void AddVertexBuffer(uint32_t pitch);
-        void AddVertexAttribute(uint32_t location, SDL_GPUVertexElementFormat format, uint32_t offset);
-        //void AddIndexBuffer();
+			SDL_GPUDepthStencilState depthStencil{
+				.compare_op = SDL_GPU_COMPAREOP_LESS,
+				.enable_depth_test = true,
+				.enable_depth_write = true
+			};
 
-        friend class Renderer;
+			SDL_GPUColorTargetBlendState blend{};
+		};
+	public:
+		~Pipeline();
 
-    private:
-        SDL_GPUDevice* m_gpuDevice = nullptr;
-        SDL_GPUGraphicsPipeline* m_gpuPipeline = nullptr;
+		bool Create(
+			const Shader& vertexShader,
+			const Shader& fragmentShader,
+			SDL_GPUDevice* gpuDevice,
+			SDL_Window* window);
 
-        std::vector<SDL_GPUVertexBufferDescription> m_vertexBufferDescriptions;
-        std::vector<SDL_GPUVertexAttribute> m_vertexAttributes;
+		void AddVertexBuffer(uint32_t pitch);
+		void AddVertexAttribute(uint32_t location, SDL_GPUVertexElementFormat format, uint32_t offset);
+		void Read(const json::value_t& value) override;
 
-        SDL_GPUPrimitiveType m_primitiveType = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
-    };
+		friend class Renderer;
+
+	private:
+		SDL_GPUDevice* m_gpuDevice = nullptr;
+		SDL_GPUGraphicsPipeline* m_gpuPipeline = nullptr;
+
+		std::vector<SDL_GPUVertexBufferDescription> m_vertexBufferDescriptions;
+		std::vector<SDL_GPUVertexAttribute> m_vertexAttributes;
+
+		Settings m_settings;
+	};
 }

@@ -1,9 +1,9 @@
 #pragma once
+#include "MaterialInstance.h"
+#include "Uniforms.h"
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <SDL3_image/SDL_image.h>
-#include "Math/Vector2.h"
-
 namespace nu {
 	class Renderer
 	{
@@ -12,42 +12,36 @@ namespace nu {
 		bool Initialize(const char* name, int width, int height);
 		void Quit();
 
-		void SetColor(Uint8 red, Uint8 green, Uint8 blue, Uint8 alpha = 255) const;
-		void SetColorFloat(float red, float green, float blue, float alpha = 1.0f) const;
-
-		void Clear();
 
 		bool BeginFrame();
 		bool EndFrame();
 
-		void SetVertexUniform(uint32_t slot, const void* data, uint32_t size);
-		void SetFragmentUniform(uint32_t slot, const void* data, uint32_t size);
-
-		void RenderPresent() const;
-		void RenderPoint(float x, float y) const;
-		void RenderLine(float x1, float y1, float x2, float y2) const;
-		void RenderRect(float x, float y, float width, float height, bool fill) const;
+		void SetVertexUniform(UniformSlot slot, const void* data, uint32_t size) const;
+		void SetFragmentUniform(UniformSlot slot, const void* data, uint32_t size) const;
 
 		void SetFragmentTexture(uint32_t slot, const class Texture& texture);
 
 		float GetWindowWidth() const { return m_screen_size.x; }
 		float GetWindowHeight() const { return m_screen_size.y; }
 
-		const Vector2& GetCamera() { return m_camera; }
-		void SetCamera(const Vector2& camera) { m_camera = camera; }
-		bool GetCameraEnabled() const { return m_camera_enabled; }
-		void SetCameraEnabled(bool enabled = true) { m_camera_enabled = enabled; }
-
 		SDL_GPUDevice* GetGPUDevice() const { return m_gpu_device; }
 		SDL_Window* GetWindow() const { return m_window; }
 
-		void SetPipeline(const class Pipeline& pipeline);
-		void SetVertexBuffer(const class VertexBuffer& vertexBuffer);
-		void SetIndexBuffer(const class IndexBuffer& indexBuffer);
+		void SetPipeline(const class Pipeline& pipeline) const;
+		void SetVertexBuffer(const class VertexBuffer& vertexBuffer) const;
+		void SetIndexBuffer(const class IndexBuffer& indexBuffer) const;
 		void Draw(uint32_t vertexCount);
-		void DrawIndex(const class IndexBuffer& indexBuffer);
+		void DrawIndex(const class IndexBuffer& indexBuffer) const;
+
+		void SetMaterial(const MaterialInstance& materialInstance) const;
+		
+		void EndRenderPass();
+		SDL_GPUCommandBuffer* GetGPUCommandBuffer() const { return m_command_buffer; }
+		SDL_GPUTexture* GetGPUSwapchainTexture() const { return m_swapchainTexture; }
 
 		void CreateDepthBuffer();
+		void SetClearColor(const glm::vec3& clearColor) { m_clearColor = clearColor; }
+		const glm::vec3& GetClearColor() const { return m_clearColor; }
 
 		friend class IndexBuffer;
 		friend class VertexBuffer;
@@ -61,11 +55,11 @@ namespace nu {
 		SDL_GPUCommandBuffer* m_command_buffer = nullptr;
 		SDL_GPURenderPass* m_render_pass = nullptr;
 		SDL_GPUTexture* m_depthTexture = nullptr;
+		SDL_GPUTexture* m_swapchainTexture = nullptr;
 
-		Vector2 m_camera{ 0.0f };
-		bool m_camera_enabled = false;
 		SDL_Window* m_window = nullptr;
-		SDL_Renderer* m_renderer = nullptr;
-		Vector2 m_screen_size{ 0, 0 };
+		glm::vec2 m_screen_size{ 0, 0 };
+
+		glm::vec3 m_clearColor{ 0 };
 	};
 }

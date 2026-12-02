@@ -8,11 +8,14 @@
 
 struct Material
 {
-    float4 color;
+    float4 baseColor;
+    float3 specularColor;
+    float shininess;
+    float3 emissiveColor;
+    float normalStrength;
     float2 tiling;
     float2 offset;
-    float shininess;
-    float3 padding1;
+    float4 params;
 };
 
 struct Light
@@ -23,10 +26,15 @@ struct Light
     float range;
     float3 color;
     float intensity;
-    float3 ambient;
     float innerCutoff;
     float outerCutoff;
-    float3 padding1;
+    float2 padding1;
+};
+struct Lights
+{
+    Light lights[MAX_LIGHTS];
+    float3 ambient;
+    uint numLights;
 };
 
 float calculateAttenuation(float distance, float range)

@@ -1,0 +1,125 @@
+{
+  "actors": [
+    {
+      "name": "CameraA",
+      "type": "Actor",
+      "tag": "Camera",
+      "active": true,
+      "transform": {
+        "position": [ 0, 0, 5 ],
+        "rotation": [ 0, 0, 0 ],
+        "scale": [ 1, 1, 1 ]
+      },
+      "components": [
+        {
+          "type": "CameraComponent",
+          "fov": 70,
+          "near_plane": 0.001,
+          "far_plane": 5000
+        },
+        {
+          "type": "CameraControllerComponent",
+          "speed": 6,
+          "sensitivity": 0.4
+        }
+      ]
+    },
+    {
+      "name": "CameraB",
+      "type": "Actor",
+      "tag": "Camera",
+      "active": false,
+      "transform": {
+        "position": [ 0, 2, 4 ],
+        "rotation": [ 45, 0, 0 ],
+        "scale": [ 1, 1, 1 ]
+      },
+      "components": [
+        {
+          "type": "CameraComponent",
+          "fov": 70,
+          "near_plane": 0.001,
+          "far_plane": 5000
+        }
+      ]
+    },
+    {
+      "name": "Crate",
+      "type": "Actor",
+      "transform": {
+        "position": [ 0, 0, 0 ],
+        "rotation": [ 0, 0, 0 ],
+        "scale": [ 1, 1, 1 ]
+      },
+      "components": [
+        {
+          "type": "ModelComponent",
+          "model": "Models/cube.obj",
+          "materials": [ "materials/crate.instance.json" ]
+        }
+      ]
+    },
+    {
+      "name": "Skybox",
+      "type": "Actor",
+      "transform": {
+        "position": [ 0, 0, 0 ],
+        "rotation": [ 0, 0, 0 ],
+        "scale": [ 1, 1, 1 ]
+      },
+      "components": [
+        {
+          "type": "ModelComponent",
+          "model": "Models/cube.obj",
+          "materials": [ "materials/skybox.instance.json" ]
+        }
+      ]
+    },
+    {
+      "name": "Reflection",
+      "type": "Actor",
+      "active": true,
+      "transform": {
+        "position": [ -2, 0, 0 ]
+      },
+      "components": [
+        {
+          "type": "ModelComponent",
+          "model": "models/sphere.obj",
+          "materials": [ "materials/reflection.instance.json" ]
+        }
+      ]
+    },
+    {
+      "name": "Refraction",
+      "type": "Actor",
+      "active": true,
+      "transform": {
+        "position": [ 2, 0, 0 ]
+      },
+      "components": [
+        {
+          "type": "ModelComponent",
+          "model": "models/sphere.obj",
+          "materials": [ "materials/refraction.instance.json" ]
+        }
+      ]
+    },
+    {
+      "name": "Cube",
+      "type": "Actor",
+      "transform": {
+        "position": [ 0, 0, 0 ],
+        "rotation": [ 0, 0, 0 ],
+        "scale": [ 1, 1, 1 ]
+      },
+      "components": [
+        {
+          "type": "ModelComponent",
+          "model": "Models/cube.obj",
+          "materials": [ "materials/crate.instance.json" ]
+        }
+      ]
+    }
+  ]
+}

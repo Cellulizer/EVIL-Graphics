@@ -3,8 +3,12 @@
 #include "Framework/Scene.h"
 #include "Framework/Actor.h"
 #include "Core/Factory.h"
-#include "Components/ColliderComponent.h"
 #include "Engine.h"
+#include "Renderer/Renderer.h"
+#include "Renderer/Light.h"
+#include "Components/CameraComponent.h"
+#include "Components/LightComponent.h"
+
 
 namespace nu
 {
@@ -82,11 +86,58 @@ namespace nu
 		}
 	}
 
+	void Scene::UpdateGui()
+	{
+		glm::vec3 clearColor = Engine::Get().GetRenderer().GetClearColor();
+
+		ImGui::ColorEdit3("Clear Color", glm::value_ptr(clearColor));
+		Engine::Get().GetRenderer().SetClearColor(clearColor);
+		ImGui::ColorEdit3("Ambient Light", glm::value_ptr(m_ambient));
+	}
+
 	void Scene::Draw(const Renderer& renderer)
 	{
+		FrameUniform frameUniform{};
+
+		auto cameras = GetActorsByTag<Actor>("Camera");
+		for (auto camera : cameras)
+		{
+			if (!camera->IsActive()) continue;
+			auto cameraComponent = camera->GetComponent<CameraComponent>();
+			if (cameraComponent)
+			{
+				frameUniform.cameraPosition = camera->GetTransform().position;
+				frameUniform.view = cameraComponent->GetView();
+				frameUniform.projection = cameraComponent->GetProjection();
+				frameUniform.viewProjection = frameUniform.projection * frameUniform.view;
+
+				renderer.SetVertexUniform(UniformSlot::Frame, &frameUniform, sizeof(frameUniform));
+				renderer.SetFragmentUniform(UniformSlot::Frame, &frameUniform, sizeof(frameUniform));
+				break;
+			}
+		}
+
+		LightUniform lightUniform{};
+		lightUniform.ambient = m_ambient;
+
+		auto lights = GetActorsByTag<Actor>("Light");
+		for (auto light : lights)
+		{
+			if (!light->IsActive()) continue;
+			auto lightComponent = light->GetComponent<LightComponent>();
+			if (lightComponent)
+			{
+				lightUniform.lights[lightUniform.count++] = lightComponent->GetLightData();
+			}
+		}
+
+		renderer.SetVertexUniform(UniformSlot::Light, &lightUniform, sizeof(lightUniform));
+		renderer.SetFragmentUniform(UniformSlot::Light, &lightUniform, sizeof(lightUniform));
+
 		for (const auto& actor : m_actors)
 		{
-			actor->Draw(renderer);
+			if (actor && actor->IsActive())
+				actor->Draw(renderer);
 		}
 	}
 
