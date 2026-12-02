@@ -37,7 +37,7 @@ namespace nu
 		if (glm::length2(direction) > 0.0f) {
 			direction = glm::normalize(direction);
 		}
-		m_owner->SetPosition(m_owner->GetTransform().position + direction * 4.0f * dt);
+		m_owner->SetPosition(m_owner->GetTransform().position + direction * m_cameraSpeed * dt);
 
 		/*glm::vec3 direction{ 0 };
 		if (Engine::Get().GetInput().GetKeyDown(SDL_SCANCODE_A)) direction.x = -1;
