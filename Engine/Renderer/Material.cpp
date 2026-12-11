@@ -26,6 +26,9 @@ namespace nu
 			std::cerr << "Not a material file (type: \"" << type << "\"): " << filename << std::endl;
 			return false;
 		}
+		
+		std::string material_type;
+		JSON_READ_NAME(document, "material_type", material_type);
 
 		JSON_READ_NAME(document, "base_color", m_defaults.baseColor);
 		JSON_READ_NAME(document, "specular_color", m_defaults.specularColor);

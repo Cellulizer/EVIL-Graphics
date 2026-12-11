@@ -11,7 +11,7 @@ namespace nu
 	class ResourceManager : public Singleton<ResourceManager>
 	{
 	public:
-		
+
 		template <typename T, typename ... Args>
 			requires std::derived_from<T, Resource>
 		res_t<T> Get(const std::string& name, Args&& ... args);
@@ -21,6 +21,19 @@ namespace nu
 		res_t<T> GetWithID(const std::string& id, const std::string& name, Args&& ... args);
 
 		const auto& GetAll() const { return m_resources; }
+
+		bool AddResource(const std::string& name, const res_t<Resource>& resource, bool overwrite = false)
+		{
+			auto iter = m_resources.find(name);
+			if (iter != m_resources.end() && !overwrite)
+			{
+				std::cerr << "Resource already exists: " << name << "\n";
+				return false;
+			}
+			m_resources[name] = resource;
+			resource->SetName(name);
+			return true;
+		}
 
 		void Clear() { m_resources.clear(); }
 
@@ -79,11 +92,11 @@ namespace nu
 				std::cerr << "Resource type mismatch: " << id << std::endl;
 				return res_t<T>();
 			}
-		std::cout << "Loaded resource: " << name << "\n";
+			std::cout << "Loaded resource: " << name << "\n";
 
-		// return resource
+			// return resource
 			return resource;
-	}
+		}
 
 		// load resource
 		res_t<T> resource = std::make_shared<T>();

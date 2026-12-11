@@ -20,10 +20,10 @@ namespace nu
 		void UpdateGui() override;
 		void Draw(const class Renderer& renderer);
 
-		template<typename T>
+		template<typename T = Actor>
 		T* GetActorByName(const std::string& name);
 
-		template<typename T>
+		template<typename T = Actor>
 		std::vector<T*> GetActorsByTag(const std::string& tag);
 
 		int GetActorCountByTag(const std::string& tag) const;
@@ -43,7 +43,7 @@ namespace nu
 		std::vector<std::unique_ptr<Actor>> m_actors;
 		std::vector<std::unique_ptr<Actor>> m_pending_actors;
 
-		glm::vec3 m_ambient = glm::vec3{ 0.2f };
+		glm::vec3 m_ambient = glm::vec3{ 0.33f };
 	};
 
 	template<typename T>

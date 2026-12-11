@@ -99,6 +99,8 @@ namespace nu
 	{
 		FrameUniform frameUniform{};
 
+		frameUniform.time = Engine::Get().GetTime().GetTime();
+
 		auto cameras = GetActorsByTag<Actor>("Camera");
 		for (auto camera : cameras)
 		{

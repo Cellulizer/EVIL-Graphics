@@ -16,6 +16,9 @@ namespace nu {
 		bool BeginFrame();
 		bool EndFrame();
 
+		void BeginRenderPass();
+		void BeginRenderPass(Texture& colorTexture, Texture& depthTexture);
+
 		void SetVertexUniform(UniformSlot slot, const void* data, uint32_t size) const;
 		void SetFragmentUniform(UniformSlot slot, const void* data, uint32_t size) const;
 
